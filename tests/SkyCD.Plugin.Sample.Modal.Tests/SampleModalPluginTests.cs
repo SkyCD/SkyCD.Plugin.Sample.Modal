@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Modal;
 using SkyCD.Testing;
+using SkyCD.SDK.Localization;
 using Xunit;
 
 namespace SkyCD.Plugin.Sample.Modal.Tests;
@@ -15,7 +16,8 @@ public sealed class SampleModalPluginTests
         var metadata = PluginAssemblyMetadata.Inspect(typeof(SampleModalPlugin).Assembly);
 
         Assert.Equal("SkyCD.Plugin.Sample.Modal", metadata.Id);
-        Assert.Contains(typeof(SampleModalPlugin), metadata.CapabilityTypes);
+        Assert.True(typeof(IModalPluginCapability).IsAssignableFrom(typeof(SampleModalPlugin)));
+        Assert.Single(typeof(SampleModalPlugin).GetConstructors());
     }
 
     [Fact]
@@ -60,5 +62,36 @@ public sealed class SampleModalPluginTests
 
         Assert.False(result.Success);
         Assert.Contains("Unsupported modal", result.Error);
+    }
+
+    [Fact]
+    public async Task UnsupportedRequestUsesThePluginCatalogAndKeepsTheId()
+    {
+        const string id = "sample.unknown";
+        var registry = new RecordingRegistry();
+        var plugin = new SampleModalPlugin(new LithuanianTranslations(), registry);
+        var result = await plugin.OpenModalAsync(new ModalOpenRequest { ModalId = id });
+
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        Assert.Contains("unsupported_modal:", catalog.GetCatalog("en"));
+        Assert.Contains("unsupported_modal:", catalog.GetCatalog("lt"));
+        Assert.False(result.Success);
+        Assert.Equal($"Nepalaikomas dialogas „{id}“.", result.Error);
+    }
+
+    private sealed class RecordingRegistry : ITranslationRegistry
+    {
+        public EmbeddedTranslationCatalog? Catalog { get; private set; }
+
+        public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
+    }
+
+    private sealed class LithuanianTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) => key == "errors.unsupported_modal"
+            ? $"Nepalaikomas dialogas „{arguments[0]}“."
+            : key;
     }
 }

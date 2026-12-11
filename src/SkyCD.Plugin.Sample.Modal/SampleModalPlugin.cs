@@ -3,11 +3,29 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Modal;
+using SkyCD.SDK.Localization;
 
 namespace SkyCD.Plugin.Sample.Modal;
 
 public sealed class SampleModalPlugin : IModalPluginCapability
 {
+    private readonly ITranslationProvider? translations;
+
+    public SampleModalPlugin(ITranslationProvider? translations = null, ITranslationRegistry? registry = null)
+    {
+        this.translations = translations;
+        registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleModalPlugin).Assembly,
+            "SkyCD.Plugin.Sample.Modal.Translations."));
+    }
+
+    private string Unsupported(string id)
+    {
+        const string key = "errors.unsupported_modal";
+        return translations?.Format(key, id) is { } text && text != key
+            ? text
+            : $"Unsupported modal '{id}'.";
+    }
+
     public ModalDescriptor Modal =>
         new(
             "sample.modal.confirm-export",
@@ -27,7 +45,7 @@ public sealed class SampleModalPlugin : IModalPluginCapability
             return Task.FromResult(new ModalOpenResult
             {
                 Success = false,
-                Error = $"Unsupported modal '{request.ModalId}'."
+                Error = Unsupported(request.ModalId)
             });
         }
 

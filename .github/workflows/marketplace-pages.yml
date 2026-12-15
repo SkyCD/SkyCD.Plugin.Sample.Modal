@@ -25,3 +25,5 @@ jobs:
     with:
       publish: true
       display-name: Sample Modal
+      min-host-version: '3.0.3'
+      min-host-version-since: '1.0.3'

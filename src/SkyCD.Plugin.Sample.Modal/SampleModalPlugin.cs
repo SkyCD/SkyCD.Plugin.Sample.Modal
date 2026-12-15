@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -9,12 +10,12 @@ namespace SkyCD.Plugin.Sample.Modal;
 
 public sealed class SampleModalPlugin : IModalPluginCapability
 {
-    private readonly ITranslationProvider? translations;
+    private readonly ITranslationService? translations;
 
-    public SampleModalPlugin(ITranslationProvider? translations = null, ITranslationRegistry? registry = null)
+    public SampleModalPlugin(ITranslationService? translations = null)
     {
         this.translations = translations;
-        registry?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleModalPlugin).Assembly,
+        translations?.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(SampleModalPlugin).Assembly,
             "SkyCD.Plugin.Sample.Modal.Translations."));
     }
 

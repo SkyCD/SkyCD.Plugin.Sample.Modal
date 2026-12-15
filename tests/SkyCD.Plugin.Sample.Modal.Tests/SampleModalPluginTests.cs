@@ -1,8 +1,10 @@
+using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Modal;
-using SkyCD.Testing;
+using System.Reflection;
+using SkyCD.SDK.Attributes;
 using SkyCD.SDK.Localization;
 using Xunit;
 
@@ -13,9 +15,9 @@ public sealed class SampleModalPluginTests
     [Fact]
     public void AssemblyDeclaresModalCapability()
     {
-        var metadata = PluginAssemblyMetadata.Inspect(typeof(SampleModalPlugin).Assembly);
+        var pluginId = typeof(SampleModalPlugin).Assembly.GetCustomAttribute<PluginIdAttribute>();
 
-        Assert.Equal("SkyCD.Plugin.Sample.Modal", metadata.Id);
+        Assert.Equal("SkyCD.Plugin.Sample.Modal", pluginId?.Id);
         Assert.True(typeof(IModalPluginCapability).IsAssignableFrom(typeof(SampleModalPlugin)));
         Assert.Single(typeof(SampleModalPlugin).GetConstructors());
     }
@@ -68,26 +70,30 @@ public sealed class SampleModalPluginTests
     public async Task UnsupportedRequestUsesThePluginCatalogAndKeepsTheId()
     {
         const string id = "sample.unknown";
-        var registry = new RecordingRegistry();
-        var plugin = new SampleModalPlugin(new LithuanianTranslations(), registry);
+        var translations = new LithuanianTranslations();
+        var plugin = new SampleModalPlugin(translations);
         var result = await plugin.OpenModalAsync(new ModalOpenRequest { ModalId = id });
 
-        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
+        var catalog = Assert.IsType<EmbeddedTranslationCatalog>(translations.Catalog);
         Assert.Contains("unsupported_modal:", catalog.GetCatalog("en"));
         Assert.Contains("unsupported_modal:", catalog.GetCatalog("lt"));
         Assert.False(result.Success);
         Assert.Equal($"Nepalaikomas dialogas „{id}“.", result.Error);
     }
 
-    private sealed class RecordingRegistry : ITranslationRegistry
+    private sealed class LithuanianTranslations : ITranslationService
     {
         public EmbeddedTranslationCatalog? Catalog { get; private set; }
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
-    }
 
-    private sealed class LithuanianTranslations : ITranslationProvider
-    {
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+            ConfiguredAutomaticTranslators => [];
+
+        public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,
+            string? langFrom, string langTo, System.Threading.CancellationToken cancellationToken = default)
+            => throw new System.NotSupportedException();
+
         public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
 
         public string Format(string key, params object[] arguments) => key == "errors.unsupported_modal"

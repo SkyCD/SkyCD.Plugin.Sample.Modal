@@ -93,5 +93,3 @@ resources when the host supplies a translation service.
   **Plugin NuGet** workflow publishes the package to GitHub Packages and attaches it to the
   release, and the **Publish marketplace feed** workflow then refreshes the manifest and service
   index above.
-
-Licensed under BSD-2-Clause. See [LICENSE](LICENSE).

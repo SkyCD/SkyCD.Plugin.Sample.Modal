@@ -43,13 +43,13 @@ published versions appear in the marketplace without manual steps.
 3. Its dialog is opened by request, not from a menu: SkyCD (or another plugin) asks for the modal
    id `sample.modal.confirm-export`. Before the dialog appears, SkyCD checks that the caller holds
    the `catalog.read` and `catalog.export` permissions the plugin declares.
-4. The dialog runs as a 480×260 blocking window — nothing else can start another modal while it is
-   open — and returns the payload `sample.modal.confirm-export.output` with
+4. The dialog runs as a 480×260 blocking window (nothing else can start another modal while it is
+   open) and returns the payload `sample.modal.confirm-export.output` with
    `confirmed = true` and `timestampUtc` set to the moment the answer was given. The caller uses
    those values to continue or cancel the export.
 5. Asking for any other dialog id fails with a translated message instead, for example
    `Unsupported modal 'sample.modal.unknown'.` In Lithuanian the same case reports
-   `Nepalaikomas dialogas „sample.modal.unknown“.` — a handy way to see plugin translation working.
+   `Nepalaikomas dialogas „sample.modal.unknown“.` (a handy way to see plugin translation working).
 
 ## API
 

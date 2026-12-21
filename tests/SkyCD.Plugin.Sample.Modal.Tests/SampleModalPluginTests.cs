@@ -1,11 +1,10 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Modal;
+using SkyCD.SDK.UI.Modal;
 using System.Reflection;
 using SkyCD.SDK.Attributes;
-using SkyCD.SDK.Localization;
 using Xunit;
 
 namespace SkyCD.Plugin.Sample.Modal.Tests;
@@ -87,7 +86,7 @@ public sealed class SampleModalPluginTests
 
         public void RegisterCatalog(EmbeddedTranslationCatalog catalog) => Catalog = catalog;
 
-        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Capabilities.AutoTranslation.ConfiguredAutomaticTranslator>
+        public System.Collections.Generic.IReadOnlyList<SkyCD.SDK.Localization.AutomaticTranslation.ConfiguredAutomaticTranslator>
             ConfiguredAutomaticTranslators => [];
 
         public System.Threading.Tasks.Task<string> DoAutomaticTranslatationAsync(string serviceId, string text,

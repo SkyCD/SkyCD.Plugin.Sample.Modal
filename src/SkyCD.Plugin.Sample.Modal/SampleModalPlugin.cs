@@ -1,10 +1,9 @@
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Modal;
-using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI.Modal;
 
 namespace SkyCD.Plugin.Sample.Modal;
 
